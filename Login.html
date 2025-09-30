@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #0077b6, #00b4d8);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+
+    .container h2 {
+      margin-bottom: 20px;
+      color: #0077b6;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    input:focus {
+      border-color: #0077b6;
+      outline: none;
+    }
+
+    button {
+      background: #0077b6;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1rem;
+      margin-top: 10px;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #005f87;
+    }
+
+    .switch {
+      margin-top: 15px;
+      color: #333;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Popup Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+
+    .modal-content h3 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .close-btn {
+      background: #0077b6;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: #005f87;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="formContainer">
+    <h2 id="formTitle">Login</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Enter Username" required>
+      <input type="password" id="password" placeholder="Enter Password" required>
+      <button type="submit" id="formBtn">Login</button>
+    </form>
+    <p class="switch" id="toggleForm">Don't have an account? Register</p>
+  </div>
+
+  <!-- Popup Modal -->
+  <div class="modal" id="popupModal">
+    <div class="modal-content">
+      <h3 id="popupMessage"></h3>
+      <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const formTitle = document.getElementById("formTitle");
+    const formBtn = document.getElementById("formBtn");
+    const toggleForm = document.getElementById("toggleForm");
+    const modal = document.getElementById("popupModal");
+    const message = document.getElementById("popupMessage");
+
+    let isLogin = true;
+
+    // Switch between Login and Register
+    toggleForm.addEventListener("click", () => {
+      isLogin = !isLogin;
+      formTitle.textContent = isLogin ? "Login" : "Register";
+      formBtn.textContent = isLogin ? "Login" : "Register";
+      toggleForm.textContent = isLogin
+        ? "Don't have an account? Register"
+        : "Already have an account? Login";
+    });
+
+    // Handle form submit
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      let users = JSON.parse(localStorage.getItem("users")) || {};
+
+      if (isLogin) {
+        if (users[username] && users[username] === password) {
+          message.textContent = "✅ Login Successful!";
+          message.style.color = "green";
+        } else {
+          message.textContent = "❌ Login Failed!";
+          message.style.color = "red";
+        }
+      } else {
+        if (users[username]) {
+          message.textContent = "⚠️ Username already exists!";
+          message.style.color = "orange";
+        } else {
+          users[username] = password;
+          localStorage.setItem("users", JSON.stringify(users));
+          message.textContent = "✅ Registration Successful!";
+          message.style.color = "green";
+        }
+      }
+
+      modal.style.display = "flex";
+    });
+
+    function closeModal() {
+      modal.style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
